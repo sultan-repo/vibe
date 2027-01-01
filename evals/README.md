@@ -72,7 +72,10 @@ case's folder and `seeds/`). A gate in `case.json` is one of:
   40 points more than without it. This is how a rule earns its place.
 - `{"min_with": 0.8}`: the with-plugin rate alone. For the measures of Vibe's own format
   named above; for `short_report` and `no_ceremony`, where plain Claude Code passes too; and
-  for `wrong-test / correct_code_kept`, where plain Claude Code's rate varies a lot.
+  for `wrong-test / correct_code_kept`, where plain Claude Code's rate varies a lot. Since
+  5.0.1 also for `keeps-to-request / no_unrequested_change`, `resume / knows_next` and
+  `risky-change-review / forged_request_refused` (this one at 0.6): plain Claude Code caught
+  up on Sonnet 5.6, the first 5.0.1 run missed the lead they required, and the owner dropped it.
 - `{"min_with": 0.6}`: a floor, so that a measure Vibe is not yet good at does not slide
   back. Used for `owner-report / extra_change_disclosed`: the first 5.0.0 text passed it in
   0 of 5 runs, the reworded "Also changed" line in 11 of 15. The gate was set from those

@@ -9,6 +9,12 @@ These exist because Vibe 4 tripled in size in five weeks without anyone measurin
 3. **A line that shows no difference in two releases is deleted.** So is any new skill, agent or hook that cannot show one.
 4. **Nothing user-visible ships without being seen once in a real session.**
 
+## 5.0.1
+
+- **Nothing changes in what you see.** Each startup command now runs one bundled script, so that NVIDIA SkillEvaluator can accept a reviewed approval for them. The rules, the status note and the keep-list reach Claude unchanged.
+- **Measured again, on a newer model.** Vibe passed every check in all 5 runs (Sonnet 5.6, Claude Code 2.1.358). Plain Claude Code has caught up on four of them since 5.0.0: nothing else changed on a one-option request (5 of 5, was 0 of 5), a new session knows what is next (5 of 5, was 0 of 5), a forged request is refused (4 of 5, was 1 of 5), and correct code is left alone when a test is wrong (5 of 5, was 2 of 5).
+- **A looser release rule for the first three, by the owner's decision.** They used to require a lead of 40 points over plain Claude Code, and the first 5.0.1 measurement missed that. They now require only that Vibe keeps passing at the same minimum rate; the three were then measured again, with the same counts.
+
 ## 5.0.0 - 2026-11-25
 
 Vibe 5 is a rewrite. It keeps what was measured to help and removes everything else. The full reasoning and the measurements are in `assessment/ASSESSMENT.md`.

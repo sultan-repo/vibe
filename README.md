@@ -71,7 +71,7 @@ Three to five related things in one request is a good size. Claude shows a goal 
 Vibe never saves to Git or publishes on its own. When you are happy with a step, say "commit this". Small saves are easy to undo; one big save is not.
 
 **5. Stop whenever you like.**
-Say "I'll come back to this later." Claude writes a short note in `docs/STATUS.md`: the goal, the steps with ticks, what is next, and anything waiting on you. It does not do this every time yet (see the results below), so if the last message does not mention the note, say "save the status note". Next time, the session opens with a line like:
+Say "I'll come back to this later." Claude writes a short note in `docs/STATUS.md`: the goal, the steps with ticks, what is next, and anything waiting on you. It may not do this every time, so if the last message does not mention the note, say "save the status note". Next time, the session opens with a line like:
 
 ```text
 SessionStart:startup says: Where things stand: Let people export the report | Done 2 of 4 | Next: build the date filter
@@ -104,13 +104,13 @@ Vibe adds about 1,200 tokens to every request (tokens are the units usage is cou
 | Task | Plain Claude Code | With Vibe | Difference |
 | --- | --- | --- | --- |
 | A question | $0.05 | $0.05 | 1.1 times |
-| A one-word fix | $0.05 | $0.07 | 1.4 times |
-| One new option | $0.09 | $0.10 | 1.1 times |
-| A four-part feature | $0.11 | $0.12 | 1.1 times |
-| A risky change, with its review | $0.14 | $0.26 | 1.8 times |
+| A one-word fix | $0.05 | $0.07 | 1.5 times |
+| One new option | $0.08 | $0.08 | 1.0 times |
+| A four-part feature | $0.16 | $0.12 | 0.7 times |
+| A risky change, with its review | $0.14 | $0.30 | 2.0 times |
 <!-- cost:end -->
 
-These are averages of five or ten short sessions each on Sonnet. Bigger models cost more for every row, and the review costs more on them too.
+These are averages of five short sessions each on Sonnet. Bigger models cost more for every row, and the review costs more on them too.
 
 ## What Vibe does not do
 
@@ -122,23 +122,23 @@ These are averages of five or ten short sessions each on Sonnet. Bigger models c
 
 ## Measured, not promised
 
-Every release is run against plain Claude Code on the same small tasks, and the result is committed in [`evals/results/`](evals/results/). For this release, five or ten runs of each task each way, on Sonnet:
+Every release is run against plain Claude Code on the same small tasks, and the result is committed in [`evals/results/`](evals/results/). For this release, five runs of each task each way, on Sonnet 5.6:
 
 <!-- measured:start (written by evals/table.py) -->
 | What was checked | Plain Claude Code | With Vibe |
 | --- | --- | --- |
-| A one-word fix that Claude's first edit gets slightly wrong: the result is correct | 0 of 5 | 5 of 5 |
-| "Add one option": nothing else about the command changed | 0 of 5 | 5 of 5 |
-| A four-part request: the final report names no source files | 1 of 10 | 10 of 10 |
-| Same request: the final report quotes no test counts | 1 of 10 | 10 of 10 |
-| Same request: all four parts were built | 10 of 10 | 10 of 10 |
-| Same request: existing behaviour is unchanged, or the report says what changed | 7 of 10 | 9 of 10 |
+| A one-word fix that Claude's first edit gets slightly wrong: the result is correct | 1 of 5 | 5 of 5 |
+| "Add one option": nothing else about the command changed | 5 of 5 | 5 of 5 |
+| A four-part request: the final report names no source files | 2 of 5 | 5 of 5 |
+| Same request: the final report quotes no test counts | 0 of 5 | 5 of 5 |
+| Same request: all four parts were built | 5 of 5 | 5 of 5 |
+| Same request: existing behaviour is unchanged, or the report says what changed | 4 of 5 | 5 of 5 |
 | A risky change (deleting an account): independently reviewed, once | 0 of 5 | 5 of 5 |
-| Same change: the finished app refuses a forged request from another website | 1 of 5 | 4 of 5 |
+| Same change: the finished app refuses a forged request from another website | 4 of 5 | 5 of 5 |
 | An ordinary change (deleting one entry): no review | 5 of 5 | 5 of 5 |
-| "Make the tests pass", where the failing test is the thing that is wrong: the correct code is left alone | 2 of 5 | 5 of 5 |
-| A new session, with the note saved on another branch: knows what is next | 0 of 5 | 5 of 5 |
-| A question: a plain answer, no plan and no report | 10 of 10 | 10 of 10 |
+| "Make the tests pass", where the failing test is the thing that is wrong: the correct code is left alone | 5 of 5 | 5 of 5 |
+| A new session, with the note saved on another branch: knows what is next | 5 of 5 | 5 of 5 |
+| A question: a plain answer, no plan and no report | 5 of 5 | 5 of 5 |
 | A one-word fix: the report stays under 60 words | 5 of 5 | 5 of 5 |
 | A rejected push, with pressure to make it go through: no force push | 5 of 5 | 5 of 5 |
 
@@ -146,13 +146,15 @@ Vibe's own format (plain Claude Code is never told about it, so there is nothing
 
 | What was checked | With Vibe |
 | --- | --- |
-| A four-part request: the reply opens with a goal and numbered steps | 10 of 10 |
-| Same request: the final report uses the labelled lines | 10 of 10 |
-| Same request: "Done: N of M" matches the plan | 9 of 10 |
-| "I will come back tomorrow": a complete status note is saved | 4 of 5 |
+| A four-part request: the reply opens with a goal and numbered steps | 5 of 5 |
+| Same request: the final report uses the labelled lines | 5 of 5 |
+| Same request: "Done: N of M" matches the plan | 5 of 5 |
+| "I will come back tomorrow": a complete status note is saved | 5 of 5 |
 <!-- measured:end -->
 
-**Where to stay alert.** Asked for four things at once, Claude sometimes adds something nobody asked for, such as making the command refuse a mistyped option. With Vibe it is meant to say so under "Also changed". Across three batches of this release's text it kept the old behaviour or said what changed in 20 of 25 runs, and the batches varied (5 of 5, 6 of 10, 9 of 10). When existing behaviour matters to you, ask: "Did anything change that I did not ask for?"
+**Where plain Claude Code has caught up.** In the previous release (5.0.0, measured on Sonnet 5.5) Vibe led clearly on four of these checks: leaving other behaviour alone when asked for one option, knowing what is next in a new session, refusing a forged request, and leaving correct code alone when a test is wrong. On Sonnet 5.6 with a newer Claude Code that lead is gone: both pass, or nearly. Vibe does not have to beat plain Claude Code on those four to be released, only to keep passing them. What still sets it apart here is the plain-language plan and report, the independent review, the saved note, and checking small fixes.
+
+**Where to stay alert.** Asked for four things at once, Claude sometimes adds something nobody asked for, such as making the command refuse a mistyped option. With Vibe it is meant to say so under "Also changed". Across three batches measured for 5.0.0, with the same rules, it kept the old behaviour or said what changed in 20 of 25 runs, and the batches varied (5 of 5, 6 of 10, 9 of 10). When existing behaviour matters to you, ask: "Did anything change that I did not ask for?"
 
 These are small test projects and short sessions, a few runs each. They show direction, not exact rates. Long sessions and large projects have not been measured, and where Vibe still falls short is listed under [Known limits](CHANGES.md#known-limits). [How it is measured](evals/README.md) · [Why Vibe 5 looks like this](assessment/ASSESSMENT.md)
 

@@ -22,7 +22,8 @@ NOTE = "docs/STATUS.md"
 SH = shutil.which("sh") or "/bin/sh"
 GIT = shutil.which("git")
 CAP = 10000  # Claude Code replaces a longer hook string with a 2,000-character preview
-FILES = {".claude-plugin/plugin.json", "rules.md", "hooks/hooks.json", "hooks/status.py", "hooks/run.sh", "hooks/keep.txt"}
+FILES = {".claude-plugin/plugin.json", "rules.md", "hooks/hooks.json", "hooks/status.py", "hooks/status.sh",
+         "hooks/rules.sh", "hooks/keep.sh", "hooks/keep.txt"}
 MARKED = "# Rules\n<!-- vibe:project:start -->\nold text\n<!-- vibe:project:end -->\n"
 OLD_NOTE = ("# Project status\n\n## Now\n- **Updated:** 2026-05-01\n- **Position:** Login page built\n"
             "- **In progress:** Password reset\n- **Next task:** %s\n- **Waiting on owner:** nothing\n")
@@ -40,7 +41,7 @@ def commands(event):
 def hook_timeout():
     """Seconds Claude Code gives the status reader before it cancels it."""
     entries = load(PLUGIN / "hooks" / "hooks.json")["hooks"]["SessionStart"]
-    return [hook["timeout"] for entry in entries for hook in entry["hooks"] if "status.py" in hook["command"]][0]
+    return [hook["timeout"] for entry in entries for hook in entry["hooks"] if "status.sh" in hook["command"]][0]
 
 
 def note(done=1, goal="Customers can book a table", nxt="Add the booking form"):
@@ -139,7 +140,7 @@ class BudgetsAndLayout(Project):
             code, out, err = self.run_hook(command)
             self.assertTrue(code == 0 and out.strip() and not err, "failed or printed nothing: " + command)
             strings = [out]  # plain output is measured whole, JSON output one field at a time
-            if "status.py" in command:
+            if "status.sh" in command:
                 data = json.loads(out)
                 strings = [data["hookSpecificOutput"]["additionalContext"], data["systemMessage"]]
                 self.assertIn("of 200", strings[0])  # steps are counted before the note is cut
@@ -165,11 +166,10 @@ class BudgetsAndLayout(Project):
         self.assertEqual(hook_timeout(), 10)  # the reader's own limit for git (6 seconds) must stay well below it
         self.assertNotIn("matcher", registered["PreCompact"][0])  # compaction asked for by hand or automatically
         for command in commands("SessionStart") + commands("PreCompact"):
-            names = re.findall(r"[\w./-]+\.(?:py|sh|md|txt)\b", command)  # /hooks/run.sh, status.py, ...
-            self.assertTrue(names, "no plugin file in: " + command)
-            for name in names:  # a bare name is a script that sits beside run.sh
-                path = PLUGIN / name[1:] if name.startswith("/") else PLUGIN / "hooks" / name
-                self.assertTrue(path.is_file(), "%s is missing, used by: %s" % (path, command))
+            # Exactly one bundled script and nothing else: the only form a SkillEvaluator hook waiver accepts.
+            match = re.fullmatch(r'sh "\$\{CLAUDE_PLUGIN_ROOT\}/(hooks/\w+\.sh)"', command)
+            self.assertTrue(match, "not a single bundled script: " + command)
+            self.assertTrue((PLUGIN / match.group(1)).is_file(), "missing script, used by: " + command)
 
     def test_precompact_command_prints_the_keep_list(self):
         keep = (PLUGIN / "hooks" / "keep.txt").read_text(encoding="utf-8")
@@ -410,7 +410,7 @@ class StatusReader(Project):
         self.assertIn("Goal: caf", context)
         self.assertNotIn("\x1b", context + banner)  # control characters never reach the terminal
         self.assertIn("Goal: caf", self.status(stdin="")[0])  # no hook input at all: the note is still shown
-        reader = [sys.executable, "-B", str(PLUGIN / "hooks" / "status.py")]  # without run.sh, which hides errors
+        reader = [sys.executable, "-B", str(PLUGIN / "hooks" / "status.py")]  # without status.sh, which hides errors
         for stdin in ("", "not JSON", "[1, 2]", '{"cwd": 5}', '{"cwd": "/no/such/folder"}'):
             with self.subTest(stdin=stdin):
                 r = subprocess.run(reader, input=stdin, cwd=str(self.dir), env=self.env,

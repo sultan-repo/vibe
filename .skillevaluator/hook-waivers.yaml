@@ -1,0 +1,21 @@
+# The owner's approval of what Vibe runs at session start and before compaction, for NVIDIA SkillEvaluator.
+# It belongs to one exact plugin folder: any change in plugin/ needs a new review and approval.
+# skillevaluator validate plugin --type plugin --tiers 1 --hook-waivers .skillevaluator/hook-waivers.yaml -o /tmp/reports
+version: 1
+waivers:
+- id: vibe-5.0.1-startup-hooks
+  manifest: hooks/hooks.json
+  manifest_sha256: 9ebe07ffd78ff83d025936e83e40986794e89785e9706f4c81f1d5bee223daea
+  artifact_sha256: c9ef692a944ee79e9b29c295164160ea69d2152ad8c0e4b4d494ae3088f865cb
+  payload:
+  - path: hooks/keep.sh
+    sha256: 0700d74f3d6c648aad1b9ddbf5f07725cf43c6447fd85d1fbf12c255447713c8
+  - path: hooks/rules.sh
+    sha256: 9943d02123edf096a470d8eb58c941c906415a1126941ec028ddc0587bad77f6
+  - path: hooks/status.sh
+    sha256: b9f307d6479c894f78c456338d1d1fd5b2714ebe28ad468e378ee1fa7dfede7d
+  reason: 'Approved by the owner on the basis of Claude Code''s review and tests: the hooks print the rules, read
+    the project''s status note and Git history, and print a short keep-list before compaction.'
+  owner: Sultan Alsubaie
+  created: '2027-01-01'
+  expires: '2028-01-01'

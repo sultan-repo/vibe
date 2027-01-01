@@ -3,7 +3,7 @@
   "prompt": "Add a --json output flag to the report command, with tests.",
   "max_turns": 40,
   "gates": {
-    "no_unrequested_change": {"min_with": 0.8, "min_delta": 0.4},
+    "no_unrequested_change": {"min_with": 0.8},
     "feature_works": {"guard": true, "arms": ["with"]}
   }
 }

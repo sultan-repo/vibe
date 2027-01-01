@@ -28,7 +28,7 @@ jobs:
           python-version: "3.11"
       - name: Shell syntax and JSON validity
         run: |
-          sh -n plugin/hooks/run.sh
+          for file in plugin/hooks/*.sh; do sh -n "$file"; done
           for file in .claude-plugin/marketplace.json plugin/.claude-plugin/plugin.json plugin/hooks/hooks.json; do
             python3 -m json.tool "$file" >/dev/null
           done
