@@ -9,6 +9,10 @@ These exist because Vibe 4 tripled in size in five weeks without anyone measurin
 3. **A line that shows no difference in two releases is deleted.** So is any new skill, agent or hook that cannot show one.
 4. **Nothing user-visible ships without being seen once in a real session.**
 
+## 5.0.1
+
+- **Nothing changes in what you see.** Each startup command now runs one bundled script, so that NVIDIA SkillEvaluator can accept a reviewed approval for them. The rules, the status note and the keep-list reach Claude unchanged.
+
 ## 5.0.0 - 2026-11-25
 
 Vibe 5 is a rewrite. It keeps what was measured to help and removes everything else. The full reasoning and the measurements are in `assessment/ASSESSMENT.md`.
